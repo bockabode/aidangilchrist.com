@@ -85,7 +85,9 @@ img {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  /* 4 projects: 1 column on phones, 2 on tablets, 4 on wide screens,
+     so there's never an empty gap at the end of a row */
+  grid-template-columns: 1fr;
   gap: 20px;
   counter-reset: project;
 }
@@ -218,6 +220,14 @@ img {
 
 .wide {
   grid-column: 1 / -1;
+}
+
+@media (min-width: 700px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1100px) {
+  .grid { grid-template-columns: repeat(4, 1fr); }
 }
 article.block {
   max-width: 760px;

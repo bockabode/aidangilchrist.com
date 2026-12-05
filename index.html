@@ -127,18 +127,25 @@
         dino.style.transform = 'scaleX(' + facing + ')';
       };
 
-      tufts.forEach((t, i) => {
-        t.style.left = (15 + i * 30 + rand(-6, 6)) + '%';
-      });
+      // Grass grows at random spots, kept apart from the other tufts.
+      function randomSpot(t) {
+        const others = tufts.filter(o => o !== t && o.style.left)
+          .map(o => parseFloat(o.style.left));
+        let p = rand(4, 94);
+        for (let i = 0; i < 30 && others.some(o => Math.abs(o - p) < 15); i++) p = rand(4, 94);
+        return p;
+      }
+      tufts.forEach(t => { t.style.left = randomSpot(t) + '%'; });
       place();
 
       // Turn around, with a beat to "notice" first and a beat to settle after.
-      async function face(dir) {
+      // quick=true when chasing the cursor: a snappier turn.
+      async function face(dir, quick = false) {
         if (dir === facing) return;
-        await wait(rand(300, 700));
+        await wait(quick ? rand(60, 120) : rand(300, 700));
         facing = dir;
         place();
-        await wait(rand(250, 500));
+        await wait(quick ? rand(40, 90) : rand(250, 500));
       }
 
       // Mouse tracking: where the cursor is, relative to the panel.
@@ -253,7 +260,7 @@
       // With track=true the target keeps updating to follow the cursor.
       async function walkTo(target, canStop = true, track = false) {
         target = clamp(target);
-        await face(Math.sign(target - x) || facing);
+        await face(Math.sign(target - x) || facing, track);
         dino.classList.add('walking');
         const top = track ? rand(45, 60) : rand(14, 22);
         // ~10px travelled per full step cycle, kept within a sensible range
@@ -343,6 +350,7 @@
         await wait(rand(500, 1000));
         // Slowly grow back later.
         setTimeout(() => {
+          t.style.left = randomSpot(t) + '%';   // sprout somewhere new
           t.style.transition = 'transform 4s steps(4)';
           t.style.transform = '';
           setTimeout(() => {
