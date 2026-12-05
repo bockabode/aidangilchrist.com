@@ -14,7 +14,7 @@ html {
 
 body {
   margin: 0;
-  padding: 48px 5vw 64px;
+  padding: 48px 0 64px;
   color: var(--text);
   font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
   font-size: 18px;
@@ -32,6 +32,7 @@ a:focus-visible {
 }
 
 nav {
+  padding: 0 24px;
   margin-bottom: 40px;
   font-family: var(--mono);
   font-size: 15px;

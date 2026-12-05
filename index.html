@@ -258,7 +258,7 @@
         const top = track ? rand(45, 60) : rand(14, 22);
         // ~10px travelled per full step cycle, kept within a sensible range
         dino.style.setProperty('--stride', Math.min(0.9, Math.max(0.3, 10 / top)) + 's');
-        let v = 0, last = performance.now();
+        let v = 0, last = performance.now(), hit = null;
         await new Promise(done => {
           function frame(now) {
             const dt = Math.min(0.25, (now - last) / 1000);
@@ -274,7 +274,16 @@
             const dist = Math.abs(target - x);
             const want = dist < 24 ? top * Math.max(0.5, dist / 24) : top;
             v += (want - v) * Math.min(1, dt * 3);
+            const prevX = x;
             x += Math.sign(target - x) * Math.min(dist, v * dt);
+            // Grass in the way? Always stop right at it and eat.
+            for (const t of tufts) {
+              if (t.classList.contains('eaten')) continue;
+              const s = eatSpot(t, facing);
+              if (Math.sign(x - prevX) === facing && (prevX - s) * (x - s) <= 0) {
+                x = s; place(); hit = t; return done();
+              }
+            }
             place();
             if (dist < 1.5 || (canStop && Math.random() < dt * 0.08)) return done();
             setTimeout(() => frame(performance.now()), 33);
@@ -282,6 +291,8 @@
           setTimeout(() => frame(performance.now()), 33);
         });
         dino.classList.remove('walking');
+        if (hit) await munch(hit);
+        return hit;
       }
 
       // Go to the nearest uneaten tuft, look at it, then munch.
@@ -296,15 +307,30 @@
         // tuft. Snout centre is 50px from the left edge when facing right
         // (6px when flipped to face left).
         const g = grassX(t);
-        const spot = d => d === 1 ? g - 50 : g - 6;
+        const spot = d => eatSpot(t, d);
         let dir = g >= x + W / 2 ? 1 : -1;
         if (spot(dir) < 0 || spot(dir) > maxX()) dir = -dir;
         await face(dir);
         await wait(rand(500, 900));
-        await walkTo(spot(dir), false);
-        x = clamp(spot(dir));   // lock exactly in place
+        t.classList.remove('eaten');   // let walkTo find it and stop on it
+        const hit = await walkTo(spot(dir), false);
+        if (hit) return;               // ate it (or one on the way)
+        x = spot(dir);                 // lock exactly in place
         place();
         await face(dir);
+        await munch(t);
+      }
+
+      // Where to stand so the lowered snout lands right on the tuft: snout
+      // centre is 50px from the left edge facing right, 6px facing left.
+      function eatSpot(t, d) {
+        const g = grassX(t);
+        return clamp(d === 1 ? g - 50 : g - 6);
+      }
+
+      // Lock in place over a tuft and eat it, bite by bite.
+      async function munch(t) {
+        t.classList.add('eaten');
         await wait(rand(400, 800));
         dino.classList.add('eating');
         // Each munch takes a bite: the tuft gets shorter one step at a time.
@@ -341,11 +367,28 @@
         }
       }
 
-      // Cursor outside the panel: the dino stays put (eyes and tail still live).
+      // No mouse (phones, tablets): the dino roams on its own.
+      const noMouse = matchMedia('(hover: none)').matches;
+      addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') inside = false; });
+      addEventListener('pointercancel', () => { inside = false; });
+
+      async function roam() {
+        const r = Math.random();
+        if (r < 0.45) await walkTo(rand(0, maxX()));
+        else if (r < 0.7) await eat();
+        else if (r < 0.85) await face(-facing);
+        for (let i = 0, n = rand(10, 30); i < n && !following(); i++) await wait(100);
+      }
+
+      // With a mouse: the dino stays put unless the cursor is in the panel
+      // (eyes and tail still live). Without one: it roams.
       async function life() {
         await wait(500);
         for (;;) {
-          if (following()) await follow();
+          try {
+            if (following()) await follow();
+            else if (noMouse) await roam();
+          } catch (err) { console.error(err); }
           await wait(150);
         }
       }
