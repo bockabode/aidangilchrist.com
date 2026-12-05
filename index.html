@@ -4,122 +4,353 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Aidan Gilchrist</title>
-  <style>
-    html {
-      color-scheme: light;
-      background: #ffffff;
-    }
-
-    body {
-      max-width: 850px;
-      margin: 40px auto;
-      padding: 0 24px;
-      background: #ffffff;
-      color: #222222;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 16px;
-      line-height: 1.6;
-    }
-
-    h1, h2, h3 {
-      color: #111111;
-      font-weight: normal;
-    }
-
-    h1 {
-      margin-bottom: 4px;
-      font-size: 32px;
-      text-align: center;
-    }
-
-    h2 {
-      margin-top: 32px;
-      border-bottom: 1px solid #dddddd;
-      padding-bottom: 5px;
-      font-size: 23px;
-    }
-
-    h3 {
-      margin-bottom: 4px;
-      font-size: 18px;
-      font-weight: bold;
-    }
-
-    p {
-      margin-top: 5px;
-    }
-
-    a {
-      color: #0645ad;
-    }
-
-    header {
-      text-align: center;
-    }
-
-    .bio {
-      margin: 0 auto;
-      max-width: 720px;
-    }
-
-    .links {
-      text-align: center;
-    }
-
-    .project {
-      margin: 20px 0;
-    }
-
-    footer {
-      margin-top: 80px;
-      padding-top: 12px;
-      border-top: 1px solid #dddddd;
-      color: #777777;
-      font-size: 14px;
-      text-align: center;
-    }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>Aidan Gilchrist</h1>
-    <p><a href="https://aidangilchrist.com/blog">Blog</a> &middot; check out my latest post (:</p>
-    <p class="bio">I'm a senior at Liberty High School in Washington interested in mechanical engineering. I enjoy designing, tinkering, and learning new skills. Check out some of my projects below!</p>
-    <p class="links">
-      <a href="https://www.linkedin.com/in/aidan--gilchrist/">LinkedIn</a>
-      |
-      <a href="mailto:aidangilchrist@outlook.com">aidangilchrist@outlook.com</a>
-      |
-      <a href="https://github.com/bockabode">GitHub</a>
-    </p>
-  </header>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="blog.html">Blog</a>
+  </nav>
 
-  <main>
-    <h2>Projects</h2>
+  <main class="grid">
+    <div class="block wide">
+      <div class="top">
+        <h1>Aidan Gilchrist</h1>
+        <p class="meta">
+          <a href="https://www.linkedin.com/in/aidan--gilchrist/">LinkedIn</a> &middot;
+          <a href="https://github.com/bockabode">GitHub</a> &middot;
+          <a href="mailto:aidangilchrist@outlook.com">aidangilchrist@outlook.com</a>
+        </p>
+        <p class="new">New blog: <a href="blog.html">AI and RSI</a></p>
+      </div>
+      <p>I'm a senior at Liberty High School in Washington interested in mechanical engineering. I enjoy designing, tinkering, and learning new skills. Check out some of my projects below!</p>
 
-    <section class="project">
+      <!-- grass tufts the dino snacks on -->
+      <svg class="grass" viewBox="0 0 5 4" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="0" y="2" width="1" height="2" fill="#3f8f4a"/>
+        <rect x="2" y="0" width="1" height="4" fill="#5cb85c"/>
+        <rect x="4" y="1" width="1" height="3" fill="#3f8f4a"/>
+        <rect x="1" y="3" width="3" height="1" fill="#5cb85c"/>
+      </svg>
+      <svg class="grass" viewBox="0 0 5 4" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="0" y="1" width="1" height="3" fill="#5cb85c"/>
+        <rect x="2" y="2" width="1" height="2" fill="#3f8f4a"/>
+        <rect x="3" y="0" width="1" height="4" fill="#5cb85c"/>
+        <rect x="1" y="3" width="4" height="1" fill="#3f8f4a"/>
+      </svg>
+      <svg class="grass" viewBox="0 0 5 4" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="0" width="1" height="4" fill="#3f8f4a"/>
+        <rect x="3" y="1" width="1" height="3" fill="#5cb85c"/>
+        <rect x="0" y="3" width="5" height="1" fill="#5cb85c"/>
+      </svg>
+
+      <!-- the dino -->
+      <svg class="dino" viewBox="0 0 14 11" shape-rendering="crispEdges" aria-hidden="true">
+        <g class="tail" fill="#5cb85c">
+          <rect x="1" y="7" width="1" height="1"/>
+          <rect x="0" y="8" width="2" height="1"/>
+        </g>
+        <g fill="#3f8f4a">
+          <rect x="3" y="5" width="1" height="1"/>
+          <rect x="5" y="5" width="1" height="1"/>
+        </g>
+        <g fill="#5cb85c">
+          <rect x="3" y="6" width="8" height="1"/>
+          <rect x="2" y="7" width="9" height="3"/>
+        </g>
+        <rect x="5" y="8" width="4" height="2" fill="#b6e3a0"/>
+        <!-- legs drawn over the body so a lifted foot stays visible -->
+        <rect class="leg leg-a" x="3" y="10" width="2" height="1" fill="#3f8f4a"/>
+        <rect class="leg leg-b" x="8" y="10" width="2" height="1" fill="#3f8f4a"/>
+        <g class="head">
+          <g fill="#5cb85c">
+            <rect x="8" y="0" width="4" height="1"/>
+            <rect x="7" y="1" width="6" height="1"/>
+            <rect x="6" y="2" width="8" height="3"/>
+            <rect x="7" y="5" width="6" height="1"/>
+          </g>
+          <g class="eye">
+            <rect class="eye-white" x="10" y="2" width="2" height="2" fill="#e9f8e0"/>
+            <rect class="pupil" x="10.8" y="2.4" width="1.2" height="1.2" fill="#1f4d24"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <section class="block">
       <h3>3D Printing</h3>
       <p>I run a client-facing 3D printing business! You can email me for quotes or requests. I'm happy to help and excited to gain more experience. You can check out my most recent design for a client on Onshape <a href="https://cad.onshape.com/documents/8b9cea09273ed4a494f7f385/w/647bffee7da95d5dbc34a5e3/e/2a0c80e32182821026aa9a75?renderMode=0&amp;uiState=6af2b35520c3b60e09160b1b">here</a> (published with approval).</p>
     </section>
 
-    <section class="project">
+    <section class="block">
       <h3>Physics Simulations</h3>
       <p>Recently, I've been teaching myself Python to run physics simulations. You can check out my most recent simulation that predicts the movement of baseballs on <a href="https://github.com/bockabode/physics-simulations">my GitHub</a>.</p>
     </section>
 
-    <section class="project">
+    <section class="block">
       <h3>RC Cars and Electronics</h3>
       <p>I work on RC car modifications and custom components, along with Arduino-based projects such as a solar tracker using light sensors and a stepper motor. Currently, I'm designing a custom RC airplane. You can check out my progress on Onshape <a href="https://cad.onshape.com/documents/d939eb50454a62ef87a960cd/w/b7ff33d2d99e3053e613d612/e/69b3fe2ea5b14895e19d9a46">here</a>.</p>
     </section>
 
-    <section class="project">
+    <section class="block">
       <h3>FRC 4131</h3>
       <p>I design and build competition robots with Liberty Robotics. My work includes CAD, drivetrain and climber design, and mechanisms such as adjustable hoods and indexing systems.</p>
     </section>
   </main>
 
-  <footer>
-    <p>This website was hand-coded by me, Aidan Gilchrist, in HTML.</p>
-  </footer>
+  <script>
+    // Little dino that wanders the top of the name panel.
+    // Movement ideas borrowed from expressive-robot research: look before
+    // you move, pause before you act, ease into and out of motion.
+    (() => {
+      const panel = document.querySelector('.block.wide');
+      const dino = panel && panel.querySelector('.dino');
+      if (!dino || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const W = 56;
+      const eyeWhite = dino.querySelector('.eye-white');
+      const pupil = dino.querySelector('.pupil');
+      let mx = 0, my = 0, lastMove = 0, inside = false;
+      let eyeGoal = [2, 1], eyeNow = [2, 1];
+      const tufts = [...panel.querySelectorAll('.grass')];
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      const rand = (a, b) => a + Math.random() * (b - a);
+      const maxX = () => panel.clientWidth - W;
+      const grassX = t => {
+        const g = t.getBoundingClientRect(), p = panel.getBoundingClientRect();
+        return g.left - p.left + g.width / 2;
+      };
+
+      let x = 20, facing = 1;
+      const place = () => {
+        dino.style.left = x + 'px';
+        dino.style.transform = 'scaleX(' + facing + ')';
+      };
+
+      tufts.forEach((t, i) => {
+        t.style.left = (15 + i * 30 + rand(-6, 6)) + '%';
+      });
+      place();
+
+      // Turn around, with a beat to "notice" first and a beat to settle after.
+      async function face(dir) {
+        if (dir === facing) return;
+        await wait(rand(300, 700));
+        facing = dir;
+        place();
+        await wait(rand(250, 500));
+      }
+
+      // Mouse tracking: where the cursor is, relative to the panel.
+      // The dino only follows while the cursor is inside the name panel.
+      addEventListener('pointermove', e => {
+        mx = e.clientX;
+        my = e.clientY;
+        lastMove = Date.now();
+        inside = true;
+      });
+      document.documentElement.addEventListener('pointerleave', () => { inside = false; });
+      function rect() { return panel.getBoundingClientRect(); }
+      const following = () => inPanel();
+      function inPanel() {
+        const r = rect();
+        return inside && mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom;
+      };
+      const clamp = t => Math.max(0, Math.min(maxX(), t));
+      const mouseTarget = () => clamp(mx - rect().left - W / 2);
+
+      /* ---------- Eyes ----------
+         Based on how real eyes (and Disney's lifelike robot gaze) behave:
+         - Eyes don't glide. They hold still (a "fixation"), then jump
+           quickly to the new spot (a "saccade") after a short reaction delay.
+         - Each fixation lasts a little while before the next jump.
+         - Even while looking at something, eyes make tiny glances away and back.
+         - With nothing to watch, they glance around now and then.
+         - Blinks come at irregular intervals, sometimes twice in a row, and
+           often right when the eyes make a big jump.
+         The eye is a 5x5 grid of tiny pixels; the pupil
+         is 3x3 of them (a real iris fills most of the eye), so it sits in 3 spots
+         across and 3 down (0-2). */
+      const zone = d => d < -60 ? 0 : d < 60 ? 1 : 2;
+      const eyeG = dino.querySelector('.eye');
+      let idleGaze = [2, 1], fixUntil = 0, nextGlance = Date.now() + 2000;
+
+      function gazeTarget() {
+        if (!inPanel()) return idleGaze;
+        const e = eyeWhite.getBoundingClientRect();
+        return [zone((mx - (e.left + e.width / 2)) * facing),
+                zone(my - (e.top + e.height / 2))];
+      }
+
+      function drawPupil() {
+        pupil.setAttribute('x', 10 + eyeNow[0] * 0.4);
+        pupil.setAttribute('y', 2 + eyeNow[1] * 0.4);
+      }
+
+      let blinking = false;
+      async function blink(twice) {
+        if (blinking) return;
+        blinking = true;
+        for (const s of [0.5, 0.1, 0.1, 0.5, 1]) {   // close in 2 frames, open in 2
+          eyeG.style.transform = 'scaleY(' + s + ')';
+          await wait(40);
+        }
+        blinking = false;
+        if (twice) { await wait(rand(120, 200)); blink(false); }
+      }
+      (async function blinkLoop() {
+        for (;;) {
+          await wait(rand(2000, 6000));
+          blink(Math.random() < 0.15);
+        }
+      })();
+
+      // Saccade: jump straight to the new spot after a human-ish delay.
+      let pending = null;
+      function saccade(to) {
+        if (pending) return;
+        pending = setTimeout(() => {
+          pending = null;
+          const dist = Math.abs(to[0] - eyeNow[0]) + Math.abs(to[1] - eyeNow[1]);
+          if (dist >= 3 && Math.random() < 0.4) blink(false);   // big jump, blink
+          eyeNow = to.slice();
+          drawPupil();
+          fixUntil = Date.now() + rand(350, 700);
+        }, rand(120, 220));
+      }
+
+      setInterval(() => {
+        const now = Date.now();
+        if (now < fixUntil) return;
+        // idle: pick somewhere new to look every so often (mostly ahead)
+        if (!inPanel() && now > nextGlance) {
+          idleGaze = Math.random() < 0.6 ? [2, 1]
+            : [Math.floor(rand(0, 3)), Math.floor(rand(0, 3))];
+          nextGlance = now + rand(1200, 3500);
+        }
+        let to = gazeTarget();
+        // tiny glance away while watching the cursor, then back
+        if (inPanel() && Math.random() < 0.015) {
+          to = [Math.max(0, Math.min(2, to[0] + (Math.random() < 0.5 ? -1 : 1))), to[1]];
+        }
+        if (to[0] !== eyeNow[0] || to[1] !== eyeNow[1]) saccade(to);
+      }, 60);
+
+      // Cursor resting inside the panel for a second: turn toward it and
+      // peer down at it curiously.
+      setInterval(() => {
+        const busy = dino.classList.contains('walking') || dino.classList.contains('eating');
+        const look = inPanel() && Date.now() - lastMove > 1000 && !busy;
+        if (look && !dino.classList.contains('looking')) {
+          const dir = Math.sign(mx - (rect().left + x + W / 2));
+          if (dir && dir !== facing) { facing = dir; place(); }
+        }
+        dino.classList.toggle('looking', look);
+      }, 100);
+
+      // Walk with gentle acceleration, slow down near the target,
+      // and sometimes just stop partway (canStop).
+      // With track=true the target keeps updating to follow the cursor.
+      async function walkTo(target, canStop = true, track = false) {
+        target = clamp(target);
+        await face(Math.sign(target - x) || facing);
+        dino.classList.add('walking');
+        const top = track ? rand(45, 60) : rand(14, 22);
+        // ~10px travelled per full step cycle, kept within a sensible range
+        dino.style.setProperty('--stride', Math.min(0.9, Math.max(0.3, 10 / top)) + 's');
+        let v = 0, last = performance.now();
+        await new Promise(done => {
+          function frame(now) {
+            const dt = Math.min(0.25, (now - last) / 1000);
+            last = now;
+            if (track) {
+              const nt = mouseTarget();
+              // Cursor went behind us: stop, so we turn around properly.
+              if (Math.sign(nt - x) !== Math.sign(target - x)) return done();
+              target = nt;
+            } else if (canStop && following()) {
+              return done();
+            }
+            const dist = Math.abs(target - x);
+            const want = dist < 24 ? top * Math.max(0.5, dist / 24) : top;
+            v += (want - v) * Math.min(1, dt * 3);
+            x += Math.sign(target - x) * Math.min(dist, v * dt);
+            place();
+            if (dist < 1.5 || (canStop && Math.random() < dt * 0.08)) return done();
+            setTimeout(() => frame(performance.now()), 33);
+          }
+          setTimeout(() => frame(performance.now()), 33);
+        });
+        dino.classList.remove('walking');
+      }
+
+      // Go to the nearest uneaten tuft, look at it, then munch.
+      async function eat() {
+        const fresh = tufts.filter(t => !t.classList.contains('eaten'));
+        if (!fresh.length) return;
+        const t = fresh.reduce((a, b) =>
+          Math.abs(grassX(a) - x) < Math.abs(grassX(b) - x) ? a : b);
+        // Lock on: claim this tuft, turn to it, take a moment, then go.
+        t.classList.add('eaten');
+        // Where the dino must stand so its lowered snout lands right on the
+        // tuft. Snout centre is 50px from the left edge when facing right
+        // (6px when flipped to face left).
+        const g = grassX(t);
+        const spot = d => d === 1 ? g - 50 : g - 6;
+        let dir = g >= x + W / 2 ? 1 : -1;
+        if (spot(dir) < 0 || spot(dir) > maxX()) dir = -dir;
+        await face(dir);
+        await wait(rand(500, 900));
+        await walkTo(spot(dir), false);
+        x = clamp(spot(dir));   // lock exactly in place
+        place();
+        await face(dir);
+        await wait(rand(400, 800));
+        dino.classList.add('eating');
+        // Each munch takes a bite: the tuft gets shorter one step at a time.
+        const bites = Math.round(rand(3, 5));
+        for (let i = 1; i <= bites; i++) {
+          await wait(900);
+          t.style.transform = 'scaleY(' + (1 - i / bites) + ')';
+        }
+        dino.classList.remove('eating');
+        await wait(rand(500, 1000));
+        // Slowly grow back later.
+        setTimeout(() => {
+          t.style.transition = 'transform 4s steps(4)';
+          t.style.transform = '';
+          setTimeout(() => {
+            t.style.transition = '';
+            t.classList.remove('eaten');
+          }, 4000);
+        }, rand(20000, 40000));
+      }
+
+      // While the cursor is in the name panel: follow it. If it sits still
+      // for a while, the dino gets bored and wanders off to nibble grass.
+      async function follow() {
+        while (following()) {
+          const still = Date.now() - lastMove;
+          if (still < 5000 && Math.abs(mouseTarget() - x) > 6) {
+            await walkTo(mouseTarget(), false, true);
+          } else if (still > 5000 && Math.random() < 0.05) {
+            await eat();
+          } else {
+            await wait(150);
+          }
+        }
+      }
+
+      // Cursor outside the panel: the dino stays put (eyes and tail still live).
+      async function life() {
+        await wait(500);
+        for (;;) {
+          if (following()) await follow();
+          await wait(150);
+        }
+      }
+      life();
+    })();
+  </script>
 </body>
 </html>

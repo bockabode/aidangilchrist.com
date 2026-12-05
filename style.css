@@ -1,0 +1,247 @@
+:root {
+  --paper: #f6f8fb;
+  --grid-line: rgba(40, 80, 150, 0.07);
+  --block: #ffffff;
+  --text: #1d2430;
+  --muted: #5d6675;
+  --link: #1a56c4;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+}
+
+html {
+  background-color: var(--paper);
+}
+
+body {
+  margin: 0;
+  padding: 48px 5vw 64px;
+  color: var(--text);
+  font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 2px;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+nav {
+  margin-bottom: 40px;
+  font-family: var(--mono);
+  font-size: 15px;
+}
+
+nav a {
+  margin-right: 20px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 40px;
+  font-weight: bold;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  margin: 44px 0 12px;
+  font-size: 24px;
+}
+
+h3 {
+  margin: 28px 0 6px;
+  font-size: 19px;
+}
+
+p {
+  margin: 0 0 16px;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 0 16px;
+}
+
+.meta {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  counter-reset: project;
+}
+
+.block {
+  padding: 24px 26px 8px;
+  background: var(--block);
+}
+
+.block h1,
+.block h2,
+.block h3 {
+  margin-top: 0;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 12px;
+}
+
+.top h1,
+.top p {
+  margin: 0;
+}
+
+.top p {
+  position: relative;
+  top: -3px;
+}
+
+.new {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Dino walks back and forth along the top edge of the name panel */
+.block.wide {
+  position: relative;
+  margin-top: 28px;
+}
+
+.dino {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 56px;
+  height: 44px;
+  overflow: visible;
+  z-index: 1;
+}
+
+.grass {
+  position: absolute;
+  bottom: 100%;
+  width: 20px;
+  height: 16px;
+  transform-origin: bottom center;
+  transition: transform 0.4s steps(2);
+}
+
+.dino .head {
+  transition: transform 0.3s steps(2);
+}
+
+.dino.looking .head {
+  animation: curious 3s steps(1) infinite;
+}
+
+/* peer down, lean in for a closer look, peer again, glance up */
+@keyframes curious {
+  0%  { transform: translate(1px, 2px); }
+  35% { transform: translate(2px, 3px); }
+  55% { transform: translate(1px, 2px); }
+  85% { transform: translate(1px, 1px); }
+}
+
+.dino.eating .head {
+  animation: munch 0.9s steps(1) infinite;
+}
+
+@keyframes munch {
+  0%  { transform: translate(1px, 4px); }
+  50% { transform: translate(1px, 3px); }
+}
+
+.dino .leg,
+.dino .tail,
+.dino .eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Walk cycle: each foot lifts, swings forward, plants, then drifts back
+   as the body passes over it. The two feet run half a cycle apart.
+   --stride is set from the script so faster walking = quicker steps. */
+.dino.walking .leg {
+  animation: stride var(--stride, 0.7s) steps(1) infinite;
+}
+.dino.walking .leg-b {
+  animation-delay: calc(var(--stride, 0.7s) / -2);
+}
+.dino .tail  { animation: wag 2s steps(1) infinite; }
+
+@keyframes stride {
+  0%   { transform: translate(-0.5px, 0); }     /* pushing off, back */
+  25%  { transform: translate(0, -1px); }       /* lifted */
+  50%  { transform: translate(1px, -0.5px); }   /* reaching forward */
+  62%  { transform: translate(1px, 0); }        /* planted ahead */
+  81%  { transform: translate(0.25px, 0); }     /* body rolls over it */
+}
+
+@keyframes wag {
+  50% { transform: translateY(-1px); }
+}
+
+@keyframes blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  94%, 98% { transform: scaleY(0.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dino,
+  .dino * { animation: none !important; }
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+article.block {
+  max-width: 760px;
+  padding: 36px 40px 20px;
+}
+
+footer {
+  margin-top: 64px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f1318;
+    --grid-line: rgba(140, 170, 220, 0.07);
+    --block: #171c23;
+    --text: #e2e6ec;
+    --muted: #95a0b0;
+    --link: #7fb0ff;
+  }
+}
+
+@media (max-width: 600px) {
+  h1 { font-size: 32px; }
+  article.block { padding: 24px 20px 8px; }
+}
