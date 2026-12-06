@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Aidan Gilchrist</title>
   <link rel="stylesheet" href="style.css">
+  <script>
+    // Hide the page pieces before first paint so the cursor swarm can build them.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('building');
+    }
+  </script>
 </head>
 <body>
   <nav>
@@ -99,6 +105,177 @@
   </main>
 
   <script>
+    // Intro: a cursor delivers the dino in a cardboard box, rattles it and
+    // tips it out onto the name panel. Clicking anywhere skips it.
+    (() => {
+      const root = document.documentElement;
+      const dino = document.querySelector('.dino');
+      const panel = dino && dino.parentNode;
+      if (!root.classList.contains('building')) return;
+      if (!dino) { root.classList.remove('building'); return; }
+
+      const rand = (a, b) => a + Math.random() * (b - a);
+      // SLOW > 1 stretches every movement and pause of the intro.
+      const SLOW = 1.2;
+      const sleep = ms => new Promise(r => setTimeout(r, ms * SLOW));
+      let skipped = false;
+
+      // Chunky rounded cursor: a short tail-less arrow, and a closed
+      // "grabbing" hand that shows while it carries the dino.
+      function makeCursor(color) {
+        const el = document.createElement('div');
+        el.className = 'swarm-cursor';
+        const paint = 'fill="' + color + '" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"';
+        el.innerHTML =
+          '<span class="icon">' +
+          '<svg class="arrow" viewBox="0 0 20 22" width="20" height="22" aria-hidden="true">' +
+          '<path d="M3 4 Q3 2.5 4.2 3.4 L14.6 12.2 Q15.6 13.1 14.2 13.2 L8.4 13.5 Q7.8 13.5 7.4 13.9 L4.2 16.9 Q3 17.9 3 16.3 Z" ' + paint + '/></svg>' +
+          '<svg class="grab" viewBox="0 0 22 22" width="22" height="22" aria-hidden="true">' +
+          '<path d="M5 10 C5 7.6 6.4 6.8 7.6 7.2 C8 5.6 9.6 5 10.8 5.8 C11.5 4.6 13.3 4.6 14 5.9 ' +
+          'C15.2 5.4 16.8 6.2 16.8 7.8 C18.2 7.8 19 9 19 10.4 L19 13.5 C19 17.2 16.4 19.5 12.8 19.5 ' +
+          'L11 19.5 C7.6 19.5 5 17.2 5 13.6 Z" ' + paint + '/>' +
+          '<path d="M8.4 8.2 L8.4 11 M11.4 7 L11.4 10.6 M14.3 7.4 L14.3 10.8" stroke="rgba(0,0,0,.28)" ' +
+          'stroke-width="1.1" stroke-linecap="round" fill="none"/></svg>' +
+          '</span>';
+        // start just above the top of the screen
+        const x = innerWidth * rand(0.3, 0.7), y = -30;
+        el.style.transform = `translate(${x}px, ${y}px)`;
+        el._pos = [x, y];
+        document.body.appendChild(el);
+        return el;
+      }
+
+      async function moveTo(c, x, y, ms, easing = 'cubic-bezier(.3,.7,.2,1)') {
+        const [fx, fy] = c._pos;
+        c._pos = [x, y];
+        const a = c.animate(
+          [{ transform: `translate(${fx}px, ${fy}px)` }, { transform: `translate(${x}px, ${y}px)` }],
+          { duration: ms * SLOW, easing, fill: 'forwards' });
+        await a.finished.catch(() => {});
+      }
+
+      async function click(c) {
+        await c.firstChild.animate([{ transform: 'scale(1)' }, { transform: 'scale(.8)' }, { transform: 'scale(1)' }],
+          { duration: 160 * SLOW }).finished.catch(() => {});
+      }
+
+      // A cardboard box with packing tape and shipping labels (pixel art).
+      const BOX_W = 72, BOX_H = 58;
+      function makeBox() {
+        const b = document.createElement('div');
+        b.className = 'intro-box';
+        b.innerHTML =
+          '<svg viewBox="0 0 20 16" shape-rendering="crispEdges" aria-hidden="true">' +
+          '<rect x="0" y="1" width="20" height="2" fill="#c8915a"/>' +           // top flaps
+          '<rect x="9.75" y="1" width=".5" height="2" fill="#7a5226"/>' +        // flap seam
+          '<rect x="0" y="3" width="20" height="13" fill="#b07a3f"/>' +          // body
+          '<rect x="0" y="3" width="20" height=".5" fill="#8a5f2e"/>' +          // crease
+          '<rect x="0" y="15" width="20" height="1" fill="#8a5f2e"/>' +          // shadow
+          '<rect x="8.5" y="1" width="3" height="5" fill="#e6d3a3" opacity=".9"/>' +  // tape over the top
+          '<rect x="0" y="6" width="2.5" height="6" fill="#e6d3a3" opacity=".9"/>' +  // tape down the sides
+          '<rect x="17.5" y="6" width="2.5" height="6" fill="#e6d3a3" opacity=".9"/>' +
+          '<rect x="3.5" y="8" width="6" height="5" fill="#f4efe2"/>' +          // shipping label
+          '<rect x="4.3" y="9" width="4" height=".6" fill="#555"/>' +
+          '<rect x="4.3" y="10.4" width="3" height=".6" fill="#555"/>' +
+          '<rect x="4.3" y="11.8" width="4.2" height=".6" fill="#555"/>' +
+          '<rect x="11.5" y="9" width="5" height="3" fill="#d9534f"/>' +        // FRAGILE sticker
+          '<rect x="12.3" y="10.2" width="3.4" height=".6" fill="#fff"/>' +
+          '<rect class="hole" x="0" y="15" width="20" height="1" fill="#4a3016" opacity="0"/>' +   // the open bottom
+          '</svg>';
+        const dr = dino.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+        b.style.left = (dr.left - pr.left + dr.width / 2 - BOX_W / 2) + 'px';
+        panel.appendChild(b);
+        return b;
+      }
+
+      // Carry the boxed-up dino over the name panel and, holding it in the
+      // air, give it a good rattle, then tip it upside down so the dino
+      // falls out, dizzy.
+      async function deliverDino(c) {
+        const box = makeBox();
+        const r = box.getBoundingClientRect();
+        const lift = 54;                      // the box hangs this high above the panel
+        const up = `translateY(${-lift}px)`;
+        const dropX = r.left + r.width / 2, dropY = r.top + 6 - lift;   // grab the top edge
+        // start above the top of the screen, already holding the box
+        const pickX = Math.max(60, Math.min(innerWidth - 60, dropX + rand(-120, 120)));
+        const pickY = -BOX_H - 30;
+        c.getAnimations().forEach(a => a.cancel());
+        c.style.transform = `translate(${pickX}px, ${pickY}px)`;
+        c._pos = [pickX, pickY];
+        c.classList.add('grabbing');
+
+        // drag it in, swinging a little, and hold it up in the air
+        const fromX = pickX - dropX, fromY = pickY - dropY;
+        box.style.opacity = '1';
+        const ms = rand(1100, 1400);
+        const easing = 'cubic-bezier(.4,.1,.2,1)';
+        box.animate([
+          { transform: `${up} translate(${fromX}px, ${fromY}px) rotate(-10deg)` },
+          { transform: `${up} translate(${fromX * 0.1}px, ${fromY * 0.1}px) rotate(4deg)`, offset: 0.8 },
+          { transform: up },
+        ], { duration: ms * SLOW, easing, fill: 'forwards' });
+        await moveTo(c, dropX, dropY, ms, easing);
+        if (skipped) return;
+        await sleep(300);
+        if (skipped) return;
+
+        // rattle it (the cursor shakes right along with it)
+        const shake = [0, -5, 4, -6, 5, -4, 6, -3, 2, 0];
+        const opts = { duration: 900 * SLOW, easing: 'steps(10)' };
+        box.animate(shake.map(d => ({ transform: `${up} translate(${d * 0.6}px, ${-Math.abs(d) * 0.4}px) rotate(${d}deg)` })), opts);
+        await c.animate(shake.map(d => ({ translate: `${d * 0.9}px ${-Math.abs(d) * 0.4}px` })), opts).finished;
+        await sleep(300);
+        if (skipped) return;
+
+        // the bottom gives way
+        box.querySelector(".hole").style.opacity = "1";
+        await sleep(150);
+        if (skipped) return;
+
+        // ...and out drops the dino, with a little bounce
+        dino.style.opacity = '1';
+        await dino.animate([
+          { translate: `0 ${-lift}px`, easing: 'cubic-bezier(.5,0,1,.6)' },
+          { translate: '0 0', offset: 0.6, easing: 'ease-out' },
+          { translate: '0 -6px', offset: 0.8, easing: 'ease-in' },
+          { translate: '0 0' },
+        ], { duration: 520 * SLOW }).finished;
+        dino.dispatchEvent(new CustomEvent('dizzy'));
+        await sleep(250);
+        if (skipped) return;
+
+        // take the empty box away off the top of the screen
+        const away = -BOX_H - 60 - r.top;
+        box.animate([{ transform: up }, { transform: `translateY(${away}px) rotate(4deg)` }],
+          { duration: 700 * SLOW, easing: 'ease-in', fill: 'forwards' });
+        await moveTo(c, dropX + rand(-30, 30), -40, 700, 'ease-in');
+      }
+
+      function done() {
+        dino.style.opacity = '';
+        dino.getAnimations().forEach(a => a.finish());
+        document.querySelectorAll('.intro-box').forEach(b => b.remove());
+        root.classList.remove('building');
+      }
+
+      const skip = new Promise(r => addEventListener('pointerdown', r, { once: true }))
+        .then(() => { skipped = true; });
+
+      (async () => {
+        await sleep(400);
+        const c = makeCursor('#5cb85c');
+        await Promise.race([deliverDino(c), skip]);
+        done();
+        // the cursor floats back off the top (if it isn't there already)
+        const [x, y] = c._pos;
+        if (y > -40) await moveTo(c, x + rand(-60, 60), -40, rand(400, 600));
+        c.remove();
+      })();
+    })();
+  </script>
+
+  <script>
     // Little dino that wanders the top of the name panel.
     // Movement ideas borrowed from expressive-robot research: look before
     // you move, pause before you act, ease into and out of motion.
@@ -121,7 +298,12 @@
         return g.left - p.left + g.width / 2;
       };
 
-      let x = 20, facing = 1;
+      // start just to the right of the Home | Blog links, so the box the
+      // intro delivers it in hangs beside them instead of over them
+      const navEnd = [...document.querySelectorAll("nav a")].pop();
+      let x = navEnd ? navEnd.getBoundingClientRect().right - panel.getBoundingClientRect().left + 40 : 20;
+      let facing = 1;
+      x = Math.max(0, Math.min(panel.clientWidth - W, x));
       const place = () => {
         dino.style.left = x + 'px';
         dino.style.transform = 'scaleX(' + facing + ')';
@@ -158,7 +340,10 @@
       });
       document.documentElement.addEventListener('pointerleave', () => { inside = false; });
       function rect() { return panel.getBoundingClientRect(); }
-      const following = () => inPanel();
+      let dizzy = false;
+      // (it stays put while the intro is delivering it in its box)
+      const arriving = () => document.documentElement.classList.contains('building');
+      const following = () => !dizzy && !arriving() && inPanel();
       function inPanel() {
         const r = rect();
         return inside && mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom;
@@ -270,6 +455,7 @@
           function frame(now) {
             const dt = Math.min(0.25, (now - last) / 1000);
             last = now;
+            if (dizzy) return done();
             if (track) {
               const nt = mouseTarget();
               // Cursor went behind us: stop, so we turn around properly.
@@ -395,11 +581,79 @@
         for (;;) {
           try {
             if (following()) await follow();
-            else if (noMouse) await roam();
+            else if (noMouse && !arriving()) await roam();
           } catch (err) { console.error(err); }
           await wait(150);
         }
       }
+      /* ---------- Petting ----------
+         Click the dino: it hops and a little pixel heart floats up.
+         Click it lots in a row: it gets dizzy for a few seconds. */
+      const HEART = '<svg viewBox="0 0 5 4" shape-rendering="crispEdges" aria-hidden="true">' +
+        '<path fill="#4caf50" d="M0 0h2v1h1V0h2v2H4v1H3v1H2V3H1V2H0z"/></svg>';
+      const STAR = '<svg viewBox="0 0 3 3" shape-rendering="crispEdges" aria-hidden="true">' +
+        '<path fill="#5cb85c" d="M1 0h1v1h1v1H2v1H1V2H0V1h1z"/></svg>';
+      const headX = () => x + (facing === 1 ? 44 : 12);   // centre of the head
+      let clicks = [];
+
+      function heart() {
+        const h = document.createElement('span');
+        h.className = 'pet-heart';
+        h.innerHTML = HEART;
+        h.style.left = (headX() + rand(-6, 6)) + 'px';
+        panel.appendChild(h);
+        h.animate([
+          { transform: 'translate(-50%, 0)', opacity: 1 },
+          { transform: 'translate(-50%, -10px)', opacity: 1, offset: 0.4 },
+          { transform: 'translate(-50%, -28px)', opacity: 0 },
+        ], { duration: 1100, easing: 'steps(6)' }).finished.then(() => h.remove());
+      }
+
+      async function getDizzy() {
+        dizzy = true;
+        dino.classList.remove('walking', 'eating', 'looking');
+        dino.classList.add('dizzy');
+        const halo = document.createElement('span');
+        halo.className = 'dizzy-stars';
+        halo.innerHTML = STAR + STAR + STAR;
+        halo.style.left = headX() + 'px';
+        panel.appendChild(halo);
+        // the pupil rolls round and round
+        const ring = [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [1, 2], [0, 2], [0, 1]];
+        let i = 0;
+        const spin = setInterval(() => {
+          fixUntil = Date.now() + 1000;
+          eyeNow = ring[i++ % ring.length];
+          drawPupil();
+        }, 110);
+        await wait(3000);
+        clearInterval(spin);
+        halo.remove();
+        dino.classList.remove('dizzy');
+        fixUntil = 0;
+        blink(true);          // shake it off
+        await wait(400);
+        dizzy = false;
+        clicks = [];
+      }
+
+      dino.addEventListener('click', e => {
+        e.stopPropagation();
+        if (dizzy) return;
+        const now = Date.now();
+        clicks = clicks.filter(t => now - t < 2000).concat(now);
+        heart();
+        dino.animate([
+          { translate: '0 0' },
+          { translate: '0 -12px', offset: 0.4 },
+          { translate: '0 -12px', offset: 0.55 },
+          { translate: '0 0' },
+        ], { duration: 380, easing: 'steps(5)' });
+        if (clicks.length >= 5) getDizzy();
+      });
+      // the intro tips the dino out of its box: it lands dizzy
+      dino.addEventListener('dizzy', () => { if (!dizzy) getDizzy(); });
+
       life();
     })();
   </script>

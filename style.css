@@ -44,7 +44,8 @@ nav a {
   text-decoration: none;
 }
 
-nav a:hover {
+nav a:hover,
+nav a.hovered {
   text-decoration: underline;
 }
 
@@ -213,6 +214,64 @@ img {
   94%, 98% { transform: scaleY(0.15); }
 }
 
+/* Petting: click the dino for a hop and a heart; click lots and it gets dizzy */
+.dino { cursor: pointer; }
+
+.pet-heart {
+  position: absolute;
+  bottom: calc(100% + 40px);
+  width: 10px;
+  height: 8px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.dizzy-stars {
+  position: absolute;
+  bottom: calc(100% + 38px);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pet-heart svg,
+.dizzy-stars svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dizzy-stars svg {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  animation: orbit 0.9s linear infinite;
+}
+.dizzy-stars svg:nth-child(2) { animation-delay: -0.3s; }
+.dizzy-stars svg:nth-child(3) { animation-delay: -0.6s; }
+
+/* a flat loop round the head: small and faded at the back */
+@keyframes orbit {
+  0%   { transform: translate(-13px, 0); }
+  25%  { transform: translate(0, 4px) scale(1.2); }
+  50%  { transform: translate(13px, 0); }
+  75%  { transform: translate(0, -4px) scale(0.7); opacity: 0.5; }
+  100% { transform: translate(-13px, 0); }
+}
+
+.dino.dizzy .head {
+  animation: wobble 0.6s steps(1) infinite;
+}
+
+@keyframes wobble {
+  0%  { transform: translate(-1px, 0); }
+  25% { transform: translate(0, 1px); }
+  50% { transform: translate(1px, 0); }
+  75% { transform: translate(0, -1px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dino,
   .dino * { animation: none !important; }
@@ -222,6 +281,56 @@ img {
   grid-column: 1 / -1;
 }
 
+/* Intro: the dino stays hidden until a cursor carries it in */
+.building .dino {
+  opacity: 0;
+}
+
+/* the cardboard box the dino is delivered in */
+.intro-box {
+  position: absolute;
+  bottom: 100%;
+  width: 72px;
+  height: 58px;
+  opacity: 0;
+  z-index: 2;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+}
+
+.intro-box svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+
+.swarm-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+}
+
+.swarm-cursor .icon {
+  display: block;
+  transform-origin: top left;
+}
+
+.swarm-cursor svg {
+  display: block;
+}
+
+/* the hand is centred on the grab point; the arrow's tip is the point */
+.swarm-cursor .grab {
+  display: none;
+  margin: -11px 0 0 -11px;
+}
+
+.swarm-cursor.grabbing .arrow { display: none; }
+.swarm-cursor.grabbing .grab  { display: block; }
 @media (min-width: 700px) {
   .grid { grid-template-columns: repeat(2, 1fr); }
 }
@@ -231,11 +340,15 @@ img {
 }
 article.block {
   max-width: 760px;
+  margin: 0 auto;
   padding: 36px 40px 20px;
 }
 
+/* blog page: the post and its "back home" link sit centred on the screen */
 footer {
-  margin-top: 64px;
+  max-width: 760px;
+  margin: 64px auto 0;
+  padding: 0 40px;
   color: var(--muted);
   font-family: var(--mono);
   font-size: 14px;
