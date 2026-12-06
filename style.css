@@ -214,17 +214,8 @@ img {
   94%, 98% { transform: scaleY(0.15); }
 }
 
-/* Petting: click the dino for a hop and a heart; click lots and it gets dizzy */
+/* Petting: click or tap the dino and it hops and gets dizzy */
 .dino { cursor: pointer; }
-
-.pet-heart {
-  position: absolute;
-  bottom: calc(100% + 40px);
-  width: 10px;
-  height: 8px;
-  pointer-events: none;
-  z-index: 2;
-}
 
 .dizzy-stars {
   position: absolute;
@@ -235,7 +226,6 @@ img {
   z-index: 2;
 }
 
-.pet-heart svg,
 .dizzy-stars svg {
   display: block;
   width: 100%;

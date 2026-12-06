@@ -298,12 +298,10 @@
         return g.left - p.left + g.width / 2;
       };
 
-      // start just to the right of the Home | Blog links, so the box the
-      // intro delivers it in hangs beside them instead of over them
-      const navEnd = [...document.querySelectorAll("nav a")].pop();
-      let x = navEnd ? navEnd.getBoundingClientRect().right - panel.getBoundingClientRect().left + 40 : 20;
+      // start in the middle of the page: the intro's box is delivered
+      // (and the dino dropped) right where the dino starts
+      let x = (panel.clientWidth - W) / 2;
       let facing = 1;
-      x = Math.max(0, Math.min(panel.clientWidth - W, x));
       const place = () => {
         dino.style.left = x + 'px';
         dino.style.transform = 'scaleX(' + facing + ')';
@@ -532,6 +530,9 @@
           await wait(900);
           t.style.transform = 'scaleY(' + (1 - i / bites) + ')';
         }
+        // keep the head down until the last bite has fully gone
+        // (the tuft takes 0.4s to shrink), then a beat to finish chewing
+        await wait(rand(600, 900));
         dino.classList.remove('eating');
         await wait(rand(500, 1000));
         // Slowly grow back later.
@@ -587,27 +588,10 @@
         }
       }
       /* ---------- Petting ----------
-         Click the dino: it hops and a little pixel heart floats up.
-         Click it lots in a row: it gets dizzy for a few seconds. */
-      const HEART = '<svg viewBox="0 0 5 4" shape-rendering="crispEdges" aria-hidden="true">' +
-        '<path fill="#4caf50" d="M0 0h2v1h1V0h2v2H4v1H3v1H2V3H1V2H0z"/></svg>';
+         Click or tap the dino: it hops and gets dizzy for a few seconds. */
       const STAR = '<svg viewBox="0 0 3 3" shape-rendering="crispEdges" aria-hidden="true">' +
         '<path fill="#5cb85c" d="M1 0h1v1h1v1H2v1H1V2H0V1h1z"/></svg>';
       const headX = () => x + (facing === 1 ? 44 : 12);   // centre of the head
-      let clicks = [];
-
-      function heart() {
-        const h = document.createElement('span');
-        h.className = 'pet-heart';
-        h.innerHTML = HEART;
-        h.style.left = (headX() + rand(-6, 6)) + 'px';
-        panel.appendChild(h);
-        h.animate([
-          { transform: 'translate(-50%, 0)', opacity: 1 },
-          { transform: 'translate(-50%, -10px)', opacity: 1, offset: 0.4 },
-          { transform: 'translate(-50%, -28px)', opacity: 0 },
-        ], { duration: 1100, easing: 'steps(6)' }).finished.then(() => h.remove());
-      }
 
       async function getDizzy() {
         dizzy = true;
@@ -634,22 +618,18 @@
         blink(true);          // shake it off
         await wait(400);
         dizzy = false;
-        clicks = [];
       }
 
       dino.addEventListener('click', e => {
         e.stopPropagation();
         if (dizzy) return;
-        const now = Date.now();
-        clicks = clicks.filter(t => now - t < 2000).concat(now);
-        heart();
         dino.animate([
           { translate: '0 0' },
           { translate: '0 -12px', offset: 0.4 },
           { translate: '0 -12px', offset: 0.55 },
           { translate: '0 0' },
         ], { duration: 380, easing: 'steps(5)' });
-        if (clicks.length >= 5) getDizzy();
+        getDizzy();
       });
       // the intro tips the dino out of its box: it lands dizzy
       dino.addEventListener('dizzy', () => { if (!dizzy) getDizzy(); });
