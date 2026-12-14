@@ -27,7 +27,6 @@
           <a href="https://github.com/bockabode">GitHub</a> &middot;
           <a href="mailto:aidangilchrist@outlook.com">aidangilchrist@outlook.com</a>
         </p>
-        <p class="new">New blog: <a href="blog.html">AI and RSI</a></p>
       </div>
       <p>I'm a senior at Liberty High School in Washington interested in mechanical engineering. I enjoy designing, tinkering, and learning new skills. Check out some of my projects below!</p>
 
@@ -83,6 +82,7 @@
       </svg>
     </div>
 
+
     <section class="block">
       <h3>3D Printing</h3>
       <p>I run a client-facing 3D printing business! You can email me for quotes or requests. I'm happy to help and excited to gain more experience. You can check out my most recent design for a client on Onshape <a href="https://cad.onshape.com/documents/8b9cea09273ed4a494f7f385/w/647bffee7da95d5dbc34a5e3/e/2a0c80e32182821026aa9a75?renderMode=0&amp;uiState=6af2b35520c3b60e09160b1b">here</a> (published with approval).</p>
@@ -103,6 +103,176 @@
       <p>I design and build competition robots with Liberty Robotics. My work includes CAD, drivetrain and climber design, and mechanisms such as adjustable hoods and indexing systems.</p>
     </section>
   </main>
+
+  <!-- Blog: pinned to the bottom-right corner. Newest post first;
+       copy a .post for each new one. -->
+  <section class="block posts">
+    <p class="posts-label">From blog</p>
+    <article class="post">
+      <p class="meta">November 30, 2026</p>
+      <h2><a href="blog.html">AI and RSI</a></h2>
+      <p>Honestly, I'm scared. These past few weeks in AI have been insane. 2 Millennium Prize Problems have fallen, and the sheer number of open math problems that have been solved by random people 'working' with AI shocks me.</p>
+      <p class="read-more"><a href="blog.html">Read the post &rarr;</a></p>
+    </article>
+  </section>
+
+  <!-- Recommended: a stack of papers, one <article class="paper"> per thing.
+       The first one listed starts on top. Thumbnails:
+       - YouTube links get theirs automatically.
+       - For anything else, put <img class="thumb" src="poster.jpg" alt="">
+         as the first thing inside the paper.
+       With no thumbnail, the paper shows a striped placeholder. -->
+  <section class="recs" aria-label="Recommended">
+    <div class="stack">
+      <article class="paper">
+        <p class="kind">youtube &middot; exurb2a</p>
+        <h4><a href="https://youtu.be/PK2SMIOHYig">The Answer is Not a Hut in the Woods</a></h4>
+      </article>
+      <article class="paper">
+        <!-- object-position picks which part of a tall poster shows in the
+             wide thumbnail: 0% = top, 100% = bottom -->
+        <img class="thumb" src="images/2001-a-space-odyssey.png" alt=""
+             style="object-position: 50% 28%">
+        <p class="kind">movie &middot; 1968</p>
+        <h4>2001: A Space Odyssey</h4>
+      </article>
+      <article class="paper">
+        <p class="kind">youtube &middot; AI In Context</p>
+        <h4><a href="https://youtu.be/NzBelP6Srgo">Dear OpenAI, Anthropic and Google Employees</a></h4>
+      </article>
+      <article class="paper">
+        <p class="kind">youtube &middot; Looking Glass Universe</p>
+        <h4><a href="https://youtu.be/NPuPgV54WFg">I'm scared for my daughter.</a></h4>
+      </article>
+      <article class="paper">
+        <img class="thumb" src="images/inception.jpg" alt=""
+             style="object-position: 50% 80%">
+        <p class="kind">movie &middot; 2010</p>
+        <h4>Inception</h4>
+      </article>
+      <article class="paper">
+        <img class="thumb" src="images/if-anyone-builds-it.png" alt=""
+             style="object-position: 50% 12%">
+        <p class="kind">book &middot; 2025</p>
+        <h4>If Anyone Builds It, Everyone Dies</h4>
+      </article>
+      <article class="paper">
+        <p class="kind">youtube &middot; Emergent Garden</p>
+        <h4><a href="https://youtu.be/OwZrotHHn4I">Rogue AI Agents</a></h4>
+      </article>
+      <article class="paper">
+        <p class="kind">youtube &middot; Timmy McAllister</p>
+        <h4><a href="https://youtu.be/JU1_x-bIWRc">message from a computer science PhD dropout</a></h4>
+      </article>
+    </div>
+  </section>
+
+  <script>
+    // Recommended stack: give each paper a header and its thumbnail.
+    // Clicking the stack spreads the papers out along the bottom of the
+    // screen; clicking again (or anywhere else, or Esc) gathers them up.
+    (() => {
+      const recs = document.querySelector('.recs');
+      const stack = recs && recs.querySelector('.stack');
+      if (!stack) return;
+      const papers = [...stack.querySelectorAll('.paper')];
+
+      // youtube.com/watch?v=ID, youtu.be/ID, youtube.com/shorts/ID
+      function youtubeId(href) {
+        try {
+          const u = new URL(href, location.href);
+          if (u.hostname.endsWith('youtu.be')) return u.pathname.slice(1);
+          if (u.hostname.endsWith('youtube.com')) {
+            return u.searchParams.get('v') || (u.pathname.match(/\/(?:shorts|embed)\/([\w-]+)/) || [])[1];
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      papers.forEach((p, i) => {
+        // thumbnail on top: YouTube's own, else a striped placeholder
+        if (!p.querySelector('.thumb')) {
+          const a = p.querySelector('a');
+          const id = a && youtubeId(a.getAttribute('href'));
+          let thumb;
+          if (id) {
+            thumb = document.createElement('img');
+            thumb.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+            thumb.alt = '';
+            thumb.loading = 'lazy';
+          } else {
+            thumb = document.createElement('div');
+            thumb.className = 'blank';
+          }
+          thumb.classList.add('thumb');
+          p.prepend(thumb);
+        }
+        // header strip: a label, and a button that spreads / gathers them
+        const head = document.createElement('div');
+        head.className = 'paper-head';
+        head.innerHTML = '<span class="label"></span>' + (papers.length > 1
+          ? '<button class="spread" type="button" aria-controls="recs-stack"></button>' : '');
+        p.prepend(head);
+      });
+      stack.id = 'recs-stack';
+
+      // Tilt of each paper when spread out (repeats if there are more).
+      const TILTS = [-2, 1.5, -1, 2.5, -1.5, 1];
+      let open = false;
+
+      // Stacked: paper 0 is on top and only it can be clicked or tabbed into.
+      // Spread: the papers sit in a row along the bottom of the screen,
+      // overlapping if there isn't room for them all side by side.
+      function lay() {
+        const n = papers.length;
+        const w = stack.offsetWidth;
+        const room = innerWidth - recs.getBoundingClientRect().left - 24 - w;
+        const step = n > 1 ? Math.max(0, Math.min(w + 20, room / (n - 1))) : 0;
+        recs.classList.toggle('splayed', open);
+        papers.forEach((p, i) => {
+          p.dataset.pos = Math.min(i, 3);
+          // spread out, the right-hand paper overlaps the one before it
+          p.style.zIndex = open ? i + 1 : n - i;
+          p.style.setProperty('--x', step * i + 'px');
+          p.style.setProperty('--r', TILTS[i % TILTS.length] + 'deg');
+          // stagger: spread out left to right, gather back right to left
+          p.style.setProperty('--d', open ? i : n - 1 - i);
+          p.inert = !open && i > 0;
+          p.querySelector('.label').textContent = open ? (i + 1) + ' / ' + n : 'Recommended';
+          const btn = p.querySelector('.spread');
+          if (btn) {
+            btn.innerHTML = open ? '&larr; stack' : '&rarr;';
+            btn.setAttribute('aria-label', open
+              ? 'Stack the recommendations back up'
+              : 'Spread out all ' + n + ' recommendations');
+            btn.setAttribute('aria-expanded', open);
+            // spread out, only the far-right paper keeps the "stack" button
+            btn.hidden = open && i !== n - 1;
+          }
+        });
+      }
+
+      function toggle(to = !open) {
+        if (to === open) return;
+        const hadFocus = recs.contains(document.activeElement);
+        open = to;
+        lay();
+        // the button that had focus may now be hidden: move focus to the
+        // one that's showing (far right when spread, top paper when stacked)
+        if (hadFocus) papers[open ? papers.length - 1 : 0].querySelector('.spread').focus();
+      }
+
+      stack.addEventListener('click', e => {
+        if (e.target.closest('a')) return;      // links still open
+        toggle();
+      });
+      // gather back up on Esc or a click anywhere else
+      addEventListener('keydown', e => { if (e.key === 'Escape') toggle(false); });
+      document.addEventListener('click', e => { if (!recs.contains(e.target)) toggle(false); });
+      addEventListener('resize', () => { if (open) lay(); });
+      lay();
+    })();
+  </script>
 
   <script>
     // Intro: a cursor delivers the dino in a cardboard box, rattles it and
