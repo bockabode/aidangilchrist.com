@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Aidan Gilchrist</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=4">
   <script>
     // Hide the page pieces before first paint so the cursor swarm can build them.
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -112,7 +112,7 @@
       <p class="meta">November 30, 2026</p>
       <h2><a href="blog.html">AI and RSI</a></h2>
       <p>Honestly, I'm scared. These past few weeks in AI have been insane. 2 Millennium Prize Problems have fallen, and the sheer number of open math problems that have been solved by random people 'working' with AI shocks me.</p>
-      <p class="read-more"><a href="blog.html">Read the post &rarr;</a></p>
+      <p class="read-more">Read the post &rarr;</p>
     </article>
   </section>
 
@@ -518,6 +518,8 @@
       };
       const clamp = t => Math.max(0, Math.min(maxX(), t));
       const mouseTarget = () => clamp(mx - rect().left - W / 2);
+      // window got narrower: keep the dino on the panel
+      addEventListener('resize', () => { x = clamp(x); place(); });
 
       /* ---------- Eyes ----------
          Based on how real eyes (and Disney's lifelike robot gaze) behave:
